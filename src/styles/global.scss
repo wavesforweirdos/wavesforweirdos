@@ -134,6 +134,42 @@ h4 {
   animation-duration: 0.4s;
 }
 
+// Cuando el título de sección viaja de una página a otra (utils/viewTransition.js
+// pone html[data-vt="title"]), el resto de la página nueva solo aparece cuando el
+// título ya está en su sitio: la vieja se funde enseguida y la nueva espera a que
+// pasen los 0,8 s del viaje.
+// El fondo (color + grano de body::before) no debe cambiar nunca durante una
+// transición: al fundirse la página vieja, lo que queda debajo es el mismo fondo.
+// El grano se repite aquí con el mismo mosaico y origen que body::before; su
+// opacidad (0,8) se logra tapándolo con un 20% del color de fondo.
+::view-transition {
+  --veil: color-mix(in srgb, var(--bg) 20%, transparent);
+  background:
+    linear-gradient(var(--veil), var(--veil)),
+    url('../assets/textures/grain.png') 0 0 / 400px 400px repeat,
+    var(--bg);
+}
+
+// El footer (nav) es fijo: se queda quieto, sin fundirse con la página.
+::view-transition-old(nav) {
+  display: none;
+}
+
+::view-transition-new(nav) {
+  animation: none;
+}
+
+html[data-vt='title'] {
+  &::view-transition-old(root) {
+    animation-duration: 0.3s;
+  }
+
+  &::view-transition-new(root) {
+    animation-delay: 0.8s;
+    animation-fill-mode: both;
+  }
+}
+
 // Respeta prefers-reduced-motion en toda la app (GSAP, Lenis, R3F leen esto también)
 @media (prefers-reduced-motion: reduce) {
   *,
