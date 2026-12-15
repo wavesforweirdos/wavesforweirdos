@@ -1,0 +1,27 @@
+// Zona táctil mínima (44×44 px) sin cambiar el aspecto del control.
+//
+// Un ::after invisible amplía el área que responde al toque hasta 44 px, centrado en
+// el control. Solo en móvil y tablet o con puntero táctil: con ratón no hace falta.
+// Requisitos: el elemento debe estar posicionado (position: relative/absolute) y no
+// puede llevar `mask` ni `overflow` que recorten el ::after — en esos casos se agranda
+// la caja y se deja el dibujo del mismo tamaño con mask-size.
+//
+// Solo mixins (sin CSS propio), como _focus.scss.
+
+$touch-size: 44px;
+
+@mixin touch-target($size: $touch-size) {
+  @media (max-width: 1023px), (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      min-width: $size;
+      min-height: $size;
+      transform: translate(-50%, -50%);
+    }
+  }
+}
