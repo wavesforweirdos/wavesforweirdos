@@ -5,6 +5,7 @@ import BackButton from '../../components/BackButton/BackButton.jsx'
 import DotLink from '../../components/DotLink/DotLink.jsx'
 import DotLinkGrid from '../../components/DotLinkGrid/DotLinkGrid.jsx'
 import usePageMeta, { truncate } from '../../hooks/usePageMeta.js'
+import useScrollReveal from '../../hooks/useScrollReveal.js'
 import './ProjectDetail.scss'
 
 function ProjectDetail({ section = 'web' }) {
@@ -12,6 +13,9 @@ function ProjectDetail({ section = 'web' }) {
   const { path, label, items, groups } = sections[section]
   const project = items.find((p) => p.slug === slug)
   const galleryRef = useRef(null)
+  const pageRef = useRef(null)
+  // Paneles fijos en escritorio: la entrada no depende del scroll.
+  useScrollReveal(pageRef, { scroll: false })
 
   // fadeInUp al hacer scroll: cada captura aparece (con la animación de
   // animate.css) cuando entra en pantalla, escalonadas si entran varias a la vez. Sin soporte de IntersectionObserver
@@ -62,7 +66,7 @@ function ProjectDetail({ section = 'web' }) {
   const gallery = project.gallery
 
   return (
-    <article className="project-detail">
+    <article className="project-detail" ref={pageRef}>
       <header className="project-detail__heading">
         <BackButton to={project.group ? `${path}?grupo=${project.group}` : path} />
         <p className="project-detail__section">{label}</p>
@@ -77,11 +81,11 @@ function ProjectDetail({ section = 'web' }) {
           <span className="project-detail__year">/ {project.year}</span>
         </h1>
 
-        {project.subtitle && <p className="project-detail__subtitle">{project.subtitle}</p>}
+        {project.subtitle && <p className="project-detail__subtitle" data-reveal>{project.subtitle}</p>}
 
-        <p className="project-detail__description">{project.description}</p>
+        <p className="project-detail__description" data-reveal>{project.description}</p>
 
-        <div className="project-detail__links">
+        <div className="project-detail__links" data-reveal>
           {project.repoUrl && (
             <a href={project.repoUrl} target="_blank" rel="noreferrer">
               repositorio ↗
@@ -150,10 +154,12 @@ function ProjectDetail({ section = 'web' }) {
       {/* Después de la galería: en móvil (flujo normal) se ve primero la galería y luego el stack;
           en escritorio ambos son paneles fijos y el orden del DOM no cambia nada visualmente. */}
       <aside className="project-detail__stack">
-        <h2>stack</h2>
+        <h2 data-reveal data-reveal-last>stack</h2>
         <ul>
           {project.stack.map((tech) => (
-            <li key={tech}>{tech}</li>
+            <li key={tech} data-reveal data-reveal-last data-reveal-step="0.1">
+              {tech}
+            </li>
           ))}
         </ul>
       </aside>

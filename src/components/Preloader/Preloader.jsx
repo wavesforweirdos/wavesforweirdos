@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { markIntroDone } from '../../utils/motion.js'
 import './Preloader.scss'
 
 const DURATION = 1200
@@ -28,12 +29,16 @@ function Preloader() {
   const [done, setDone] = useState(hasSeenPreloader)
 
   useEffect(() => {
-    if (hasSeenPreloader()) return
+    if (hasSeenPreloader()) {
+      markIntroDone()
+      return
+    }
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     if (reduceMotion) {
       markPreloaderSeen()
+      markIntroDone()
       setDone(true)
       return
     }
@@ -51,6 +56,7 @@ function Preloader() {
       } else {
         setTimeout(() => {
           markPreloaderSeen()
+          markIntroDone()
           setDone(true)
         }, 300)
       }
