@@ -28,19 +28,37 @@
   // la dirección ni el copyright.
   --nav-fade: 3.5rem;
 
-  &::before {
+  &::before,
+  &::after {
     content: "";
     position: absolute;
     inset: calc(var(--nav-fade) * -1) 0 0 0;
     z-index: -1;
     pointer-events: none;
-    // Opaco justo en el borde superior del nav (a --nav-fade del inicio del pseudo).
-    background: linear-gradient(180deg, transparent 0, var(--bg) var(--nav-fade));
 
     // Con poca altura el contenido pasa más tiempo bajo el nav: fundido más largo.
     @media (max-height: 899px) {
       --nav-fade: 5rem;
     }
+  }
+
+  &::before {
+    // Opaco justo en el borde superior del nav (a --nav-fade del inicio del pseudo).
+    background: linear-gradient(180deg, transparent 0, var(--bg) var(--nav-fade));
+  }
+
+  // Grano sobre el fondo opaco del nav: sin él, la franja es blanco puro y
+  // destaca sobre el resto de la página (que lleva el grano de body::before al
+  // 0,8). Mismo mosaico, opacidad y anclaje al viewport (fixed) para que el
+  // grano continúe sin saltos; la máscara repite el fundido del degradado para
+  // no duplicar el grano en la franja semitransparente.
+  &::after {
+    background-image: url("../../assets/textures/grain.png");
+    background-repeat: repeat;
+    background-size: 400px 400px;
+    background-attachment: fixed;
+    opacity: 0.8;
+    mask-image: linear-gradient(180deg, transparent 0, #000 var(--nav-fade));
   }
 
   &__row {
