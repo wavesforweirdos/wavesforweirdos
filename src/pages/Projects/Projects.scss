@@ -1,4 +1,5 @@
 @use '../../styles/focus' as *;
+@use '../../styles/touch' as *;
 @use '../../styles/page-title' as *;
 
 .projects {
@@ -32,6 +33,7 @@
       // opción activa, porque sobre blanco no llega al contraste mínimo como texto.
       color: var(--fg-dim);
       padding: 0.2rem 0;
+      position: relative;
       border-bottom: 2px solid transparent;
       transition: color 0.2s ease, border-color 0.2s ease;
 
@@ -45,6 +47,7 @@
       }
 
       @include focus-underline;
+      @include touch-target;
     }
   }
 
@@ -72,6 +75,12 @@
     // pasar la textura de grano del fondo sin costuras visibles.
     mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%);
+
+    // Móvil: la lista es más alta, así que el 30 % apagaba demasiado el primer proyecto.
+    @media (max-width: 767px) {
+      mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+    }
   }
 
   &__list {
@@ -124,9 +133,52 @@
         letter-spacing: -6px;
       }
 
+      // Hover (solo con puntero real): además del ajuste de tracking, un subrayado neón
+      // que crece desde el final del título hasta su mitad. Un text-decoration no se puede
+      // animar, así que va en un ::after con el mismo texto (data-text, transparente) y se
+      // desvela con clip-path. Así conserva el comportamiento de un subrayado de verdad:
+      // se interrumpe alrededor de las letras que bajan (p, g, y...).
+      .projects__title {
+        position: relative;
+        // El tracking tan cerrado (-4/-6px) junta las palabras: un poco de aire entre ellas.
+        // El ::after hereda el valor, así que el subrayado sigue coincidiendo con el texto.
+        word-spacing: 0.12em;
+
+        &::after {
+          // La barra tras "/" es el texto alternativo vacío: los lectores de pantalla no lo repiten.
+          content: attr(data-text) / '';
+          position: absolute;
+          inset: 0;
+          white-space: nowrap;
+          color: transparent;
+          pointer-events: none;
+          text-decoration: underline;
+          text-decoration-color: var(--accent);
+          text-decoration-thickness: 6px;
+          text-decoration-skip-ink: all;
+          text-underline-offset: 0.15em;
+          // Oculto del todo, anclado al final: al abrirse crece hacia la izquierda. El -1em de abajo
+          // deja sitio a la línea, que cae por debajo de la caja del texto.
+          clip-path: inset(0 0 -1em 100%);
+          // 0,9 s: más pausado que 0,5 s, sin llegar a los 1,5 s (--duration-slow) del tracking.
+          transition: clip-path 0.9s var(--ease-hover);
+        }
+      }
+
       @media (hover: hover) {
         &:hover {
           letter-spacing: -6px;
+
+          .projects__title::after {
+            // Se detiene en la mitad del título.
+            clip-path: inset(0 0 -1em 50%);
+          }
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .projects__title::after {
+          transition: none;
         }
       }
     }

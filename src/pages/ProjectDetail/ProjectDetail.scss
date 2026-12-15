@@ -1,4 +1,5 @@
 @use '../../styles/focus' as *;
+@use '../../styles/touch' as *;
 @use '../../styles/page-title' as *;
 
 // Reserva desde el borde real del viewport hasta donde empieza la foto:
@@ -142,12 +143,14 @@ $photo-edge-reserve: calc(clamp(1.5rem, 1rem + 3vw, 6rem) - 1rem);
     margin-bottom: var(--space-4);
 
     a {
+      position: relative;
       color: var(--accent);
       font-family: var(--font-mono);
       font-size: 0.85rem;
 
       // Texto pequeño: subrayado más fino que el global.
       @include focus-underline($thickness: var(--focus-thickness-thin));
+      @include touch-target;
     }
   }
 

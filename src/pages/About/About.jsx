@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import profile from '../../data/profile.json'
 import skills from '../../data/skills.json'
 import experience from '../../data/experience.json'
@@ -10,6 +10,8 @@ import photoMood360 from '../../assets/profile/photo-1-360.webp'
 import photoMood640 from '../../assets/profile/photo-1-640.webp'
 import './About.scss'
 import usePageMeta from '../../hooks/usePageMeta.js'
+import useScrollReveal from '../../hooks/useScrollReveal.js'
+import { scrollToElement } from '../../utils/smoothScroll.js'
 import { aboutMeta } from '../../data/sectionsMeta.js'
 
 // Ancho real de cada foto (medido en el navegador): el 80% del ancho útil en móvil
@@ -29,6 +31,8 @@ const SECTIONS = [
 
 function About() {
   const [active, setActive] = useState(null)
+  const pageRef = useRef(null)
+  useScrollReveal(pageRef)
 
   // Marca como activa la sección que cruza el tercio superior de la pantalla.
   useEffect(() => {
@@ -49,13 +53,12 @@ function About() {
 
   const goTo = (event, id) => {
     event.preventDefault()
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    scrollToElement(document.getElementById(id))
   }
 
   usePageMeta({ title: aboutMeta.metaTitle, description: aboutMeta.metaDescription })
   return (
-    <div className="about">
+    <div className="about" ref={pageRef}>
       <nav className="about__jump" aria-label="Secciones de la página">
         {SECTIONS.map(({ id, label }) => (
           <a
@@ -69,7 +72,7 @@ function About() {
         ))}
       </nav>
       <div className="about__grid">
-        <div className="about__intro">
+        <div className="about__intro" data-reveal>
           <h1 className="about__title">{profile.role}.</h1>
           <div className="about__bio">
             {profile.bio.map((paragraph) => (
@@ -79,7 +82,7 @@ function About() {
         </div>
 
         <div className="about__column">
-          <div className="about__services">
+          <div className="about__services" data-reveal>
             <h2 className="about__label">Services</h2>
             <ul>
               {profile.services.map((service) => (
@@ -89,7 +92,7 @@ function About() {
           </div>
         </div>
 
-        <div className="about__experience" id="experience">
+        <div className="about__experience" id="experience" data-reveal>
           <h2 className="about__label">Experience</h2>
           <ul className="about__timeline">
             {experience.map((job) => (
@@ -104,7 +107,7 @@ function About() {
           </ul>
         </div>
 
-        <div className="about__education" id="education">
+        <div className="about__education" id="education" data-reveal>
           <h2 className="about__label">Education</h2>
           <ul className="about__timeline">
             {profile.education.map((item) => (
@@ -118,7 +121,7 @@ function About() {
           </ul>
         </div>
 
-        <div className="about__languages" id="languages">
+        <div className="about__languages" id="languages" data-reveal>
           <h2 className="about__label">Languages</h2>
           <ul className="about__timeline">
             {profile.languages.map((language) => (
@@ -131,7 +134,7 @@ function About() {
           </ul>
         </div>
 
-        <div className="about__photo about__photo--main">
+        <div className="about__photo about__photo--main" data-reveal>
           <img
             src={photoMain}
             srcSet={`${photoMain360} 360w, ${photoMain640} 640w, ${photoMain} 900w`}
@@ -144,7 +147,7 @@ function About() {
           />
         </div>
 
-        <div className="about__photo about__photo--mood">
+        <div className="about__photo about__photo--mood" data-reveal>
           <img
             src={photoMood}
             srcSet={`${photoMood360} 360w, ${photoMood640} 640w, ${photoMood} 840w`}
@@ -161,7 +164,7 @@ function About() {
           <h2 className="about__label">Skills</h2>
           <div className="about__skills-grid">
             {skills.map((group) => (
-              <div key={group.category} className="about__skills-group">
+              <div key={group.category} className="about__skills-group" data-reveal>
                 <h3>{group.category}</h3>
                 <ul>
                   {group.items.map((item) => (

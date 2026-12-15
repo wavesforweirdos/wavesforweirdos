@@ -36,7 +36,11 @@
 
     a {
       flex-shrink: 0;
-      padding: 0.5rem 0.7rem;
+      display: flex;
+      align-items: center;
+      // 44 px de alto: el pill tiene overflow, así que la zona táctil no puede ser un ::after.
+      min-height: 2.75rem;
+      padding: 0 0.7rem;
       border-radius: 999px;
       color: var(--fg);
       text-transform: lowercase;
